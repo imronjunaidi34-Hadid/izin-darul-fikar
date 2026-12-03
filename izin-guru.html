@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GURU - SMP Darul Fikar</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;padding:12px}
+.card{background:white;border-radius:16px;padding:16px;max-width:480px;margin:auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h2{text-align:center;color:#5b2c8a;font-size:20px} p.sub{text-align:center;color:#666;font-size:13px}
+label{font-weight:bold;font-size:13px;display:block;margin-top:12px}
+input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin-top:5px;box-sizing:border-box}
+button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:15px;margin-top:14px;cursor:pointer}
+.item{border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.badge{background:#ffc107;padding:2px 8px;border-radius:20px;font-size:11px}
+.lock{background:#fdecea;border-radius:12px;padding:15px;text-align:center}
+.foto-bukti{width:100%;border-radius:10px;margin-top:8px}
+.btn-kecil{padding:8px !important;margin-top:8px !important}
+.rekap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kotak-rekap{background:#f3e8ff;border-radius:10px;padding:10px;text-align:center;font-size:12px}
+.kotak-rekap b{font-size:20px;display:block;color:#5b2c8a}
+.btn-setuju{background:#1a9e4b !important;color:white !important}
+.btn-tolak{background:#d32f2f !important;color:white !important}
+</style></head><body><div class="card">
+<h2>SMP DARUL FIKAR AL LATIFI</h2><p class="sub">Aplikasi GURU - Firebase Live</p>
+<div id="statusFirebase" style="font-size:12px;color:#1a9e4b;text-align:center">🟢 Firebase: Tersambung</div>
+<div id="loginGuru" class="lock"><h3>Khusus Guru</h3><input type="password" id="passGuru" placeholder="Password Guru"><button onclick="loginGuru()" style="background:#5b2c8a;color:white">MASUK</button></div>
+<div id="isiGuru" style="display:none">
+<h3>📊 REKAP</h3><div class="rekap"><div class="kotak-rekap">Total<b id="rTotal">0</b></div><div class="kotak-rekap">Menunggu<b id="rTunggu">0</b></div><div class="kotak-rekap">Disetujui<b id="rSetuju">0</b></div><div class="kotak-rekap">Ditolak<b id="rTolak">0</b></div></div>
+<label>Filter Kelas</label><select id="filterKelas" onchange="tampil()"><option value="Semua">Semua Kelas</option><option>7A</option><option>7B</option><option>8</option><option>9</option></select>
+<button onclick="downloadRekap()" style="background:#1a9e4b;color:white">⬇ DOWNLOAD EXCEL (CSV)</button>
+<button onclick="downloadWord()" style="background:#1a73e8;color:white">⬇ DOWNLOAD WORD</button>
+<h3>📋 Daftar Izin Masuk - LIVE</h3><div id="listIzin"></div>
+<button onclick="keluarGuru()" style="background:#eee;color:#333">KELUAR</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyBYJvZ8le3bESf1YIm6LK3Upx-YLwTKofs",authDomain:"izin-darul-fikar.firebaseapp.com",databaseURL:"https://izin-darul-fikar-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"izin-darul-fikar",storageBucket:"izin-darul-fikar.firebasestorage.app",messagingSenderId:"315378887534",appId:"1:315378887534:web:68d3fb366300499501eF7f"};
+firebase.initializeApp(firebaseConfig); const db=firebase.database(); const dbRef=db.ref('izin');
+let PASS_GURU="piket123"; const FONNTE_TOKEN="ctahVXGDAHmnDoQzjayf"; let data=[];
+dbRef.on('value',(snap)=>{ let val=snap.val()||{}; data=Object.keys(val).map(k=>({...val[k],_key:k})).reverse(); tampil(); document.getElementById('statusFirebase').innerText='🟢 Firebase Live ('+data.length+' data)'; });
+async function kirimWA(t,p){ if(!t) return; try{ await fetch('https://api.fonnte.com/send',{method:'POST',headers:{'Authorization':FONNTE_TOKEN},body:new URLSearchParams({target:t,message:p})}); }catch(e){} }
+function loginGuru(){ if(document.getElementById('passGuru').value===PASS_GURU){ document.getElementById('loginGuru').style.display='none'; document.getElementById('isiGuru').style.display='block'; tampil(); } else alert('Password Salah!'); }
+function keluarGuru(){ document.getElementById('loginGuru').style.display='block'; document.getElementById('isiGuru').style.display='none'; }
+async function setujui(i){ let d=data[i]; if(d.status!='MENUNGGU') return; await db.ref('izin/'+d._key).update({status:'DISETUJUI'}); if(d.noOrtu) await kirimWA(d.noOrtu,`✅ SMP DARUL FIKAR\nIzin ${d.nama} (Kelas ${d.kelas}) SUDAH DISETUJUI oleh ${d.guru}.`); alert('DISETUJUI & WA ke ortu terkirim.'); }
+async function tolak(i){ let d=data[i]; if(d.status!='MENUNGGU') return; await db.ref('izin/'+d._key).update({status:'DITOLAK'}); if(d.noOrtu) await kirimWA(d.noOrtu,`❌ SMP DARUL FIKAR\nIzin ${d.nama} (Kelas ${d.kelas}) DITOLAK oleh ${d.guru}.`); alert('DITOLAK & WA ke ortu terkirim.'); }
+function hapus(i){ if(confirm('Hapus dari Firebase?')) db.ref('izin/'+data[i]._key).remove(); }
+function tampil(){ let f=document.getElementById('filterKelas').value; document.getElementById('rTotal').innerText=data.length; document.getElementById('rTunggu').innerText=data.filter(d=>d.status=='MENUNGGU').length; document.getElementById('rSetuju').innerText=data.filter(d=>d.status=='DISETUJUI').length; document.getElementById('rTolak').innerText=data.filter(d=>d.status=='DITOLAK').length; let h=''; data.forEach((d,i)=>{ if(f!='Semua'&&d.kelas!=f) return; let foto=d.foto?'<img src="'+d.foto+'" class="foto-bukti">':'<p style="color:red">Tidak ada foto</p>'; let bS=d.status=='DISETUJUI'?'<button class="btn-kecil btn-setuju" disabled>SUDAH DISETUJUI ✓</button>':'<button class="btn-kecil btn-setuju" onclick="setujui('+i+')">SETUJUI</button>'; let bT=d.status=='DITOLAK'?'<button class="btn-kecil btn-tolak" disabled>SUDAH DITOLAK ✕</button>':'<button class="btn-kecil btn-tolak" onclick="tolak('+i+')">TOLAK</button>'; h+='<div class="item"><b>'+d.nama+' - '+d.kelas+'</b> <span class="badge">'+d.status+'</span><br>Jenis: '+d.jenis+'<br>Ke: '+d.guru+'<br>Alasan: '+d.alasan+'<br>Ortu: '+d.ortu+' | WA: '+(d.noOrtu||'-')+'<br><small>'+d.waktu+'</small><br>'+foto+'<br>'+bS+' '+bT+' <button class="btn-kecil" onclick="hapus('+i+')" style="background:#eee">HAPUS</button></div>'; }); document.getElementById('listIzin').innerHTML=h||'<p>Belum ada izin.</p>'; }
+function downloadRekap(){ let csv="Nama,Kelas,Jenis,Guru,Alasan,Ortu,No WA,Status,Waktu\n"; data.forEach(d=>{ csv+='"'+d.nama+'","'+d.kelas+'","'+d.jenis+'","'+d.guru+'","'+d.alasan+'","'+d.ortu+'","'+(d.noOrtu||'')+'","'+d.status+'","'+d.waktu+'"\n'; }); let b=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='Rekap-Izin.csv'; a.click(); }
+function downloadWord(){ let html='<html><body><h2>REKAP - SMP DARUL FIKAR</h2><table border="1" cellpadding="6"><tr><th>Nama</th><th>Kelas</th><th>Jenis</th><th>Guru</th><th>Alasan</th><th>Ortu</th><th>Status</th><th>Waktu</th></tr>'; data.forEach(d=>{ html+='<tr><td>'+d.nama+'</td><td>'+d.kelas+'</td><td>'+d.jenis+'</td><td>'+d.guru+'</td><td>'+d.alasan+'</td><td>'+d.ortu+'</td><td>'+d.status+'</td><td>'+d.waktu+'</td></tr>'; }); html+='</table></body></html>'; let b=new Blob([html],{type:'application/msword'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='Rekap-Izin.doc'; a.click(); }
+</script></body></html>
