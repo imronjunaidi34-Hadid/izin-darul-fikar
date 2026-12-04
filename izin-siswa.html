@@ -1,56 +1,190 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Izin Siswa - SMP Darul Fikar</title>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Izin Online - Firebase Live</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;padding:12px}
-.card{background:white;border-radius:16px;padding:16px;max-width:480px;margin:auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
-.logo-wrap{text-align:center}.logo-wrap img{width:150px}
-h2{text-align:center;color:#5b2c8a;font-size:20px} p.sub{text-align:center;color:#666;font-size:13px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:11px;border:1px solid #5b2c8a;background:white;color:#5b2c8a;font-weight:bold}.tabs button.on{background:#5b2c8a;color:white}
-.syarat{background:#fff3cd;border:1px solid #ffca2a;border-radius:12px;padding:12px;font-size:13px;line-height:1.7}
-label{font-weight:bold;font-size:13px;display:block;margin-top:12px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin-top:5px;box-sizing:border-box}
-.checkbox{display:flex;gap:8px;background:#eef7ee;border-radius:10px;padding:10px;margin-top:14px;font-size:13px}.checkbox input{width:18px}
-button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:15px;margin-top:14px;cursor:pointer}
-#btnKirim{background:#ccc;color:#777}#btnKirim.active{background:#1a9e4b;color:white}
-#hasil{display:none;background:#e7f9ee;border:1px solid #1a9e4b;border-radius:12px;padding:12px;margin-top:14px;font-size:13px}
-.item{border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
-.warn{color:#d32f2f;font-size:12px;display:none}
-.foto-bukti{width:100%;border-radius:10px;margin-top:8px}
-.btn-kecil{padding:8px !important;margin-top:8px !important}
-.info-ortu{background:#e8f0fe;border-radius:12px;padding:12px;font-size:13px}
-.notif-box{display:none;background:#fff3cd;border:1px solid #ffca2a;border-radius:10px;padding:10px;font-size:13px;margin-top:10px}
-.btn-wali{background:#1a73e8 !important;color:white !important}
-</style></head><body><div class="card">
-<div class="logo-wrap"><img src="logo.png"></div>
-<h2>SMP DARUL FIKAR AL LATIFI</h2><p class="sub">Izin Online - Firebase Live</p>
-<div class="tabs"><button id="tabSiswa" class="on" onclick="pindah('siswa')">SISWA</button><button id="tabWali" onclick="pindah('wali')">WALI MURID</button></div>
-<div id="halSiswa">
-<div class="syarat"><b>⚠️ SYARAT</b><br>1. Sakit Wajib Foto / Surat Dokter. >2 Hari Wajib Surat.<br>2. Keluarga Wajib Surat Ortu / Undangan.<br>3. Maksimal <b>07.00 WIB</b>.<br>4. Tanpa Keterangan = <b>ALPA</b>.<br>5. Izin Palsu: Ortu dipanggil.</div>
-<label>Nama Siswa</label><input id="nama" placeholder="Ahmad Fauzi">
-<label>Kelas</label><select id="kelas"><option value="" disabled selected>-- Pilih Kelas --</option><option>7A</option><option>7B</option><option>8</option><option>9</option></select>
-<label>Jenis Izin</label><select id="jenis"><option value="" disabled selected>-- Pilih Jenis --</option><option>Sakit</option><option>Keluarga / Acara</option><option>Keperluan Mendesak</option><option>Terlambat</option></select>
-<label>Guru Tujuan</label><select id="guru"><option value="" disabled selected>-- Pilih Guru --</option><option>Widi Utomo, S.Pd (Kesiswaan)</option><option>Adi Sasmito, S.Pd (Wali Kelas 9)</option><option>Dewi Masyithoh, S.Pd (Wali Kelas 8)</option><option>Khoiru Rotim, S.Pd (Wali Kelas 7A)</option><option>Indah Dwi Handayani (Wali Kelas 7B)</option></select>
-<label>Alasan</label><textarea id="alasan" rows="3"></textarea>
-<label>Foto Bukti (Wajib)</label><input type="file" id="foto" accept="image/*" onchange="cekLengkap()"><div id="warnFoto" class="warn">Wajib upload foto!</div><img id="preview" style="width:100%;border-radius:10px;margin-top:8px;display:none">
-<label>Nama Ortu</label><input id="ortu"><label>No WA Ortu</label><input id="noOrtu" placeholder="628123456789">
-<div class="checkbox"><input type="checkbox" id="setuju" onchange="cekLengkap()"><span>Sudah Membaca Syarat di Atas</span></div>
-<button id="btnKirim" onclick="kirim()">KIRIM IZIN - LENGKAPI DULU</button><div id="hasil"></div></div>
-<div id="halWali" style="display:none"><div class="info-ortu"><b>WALI MURID</b><br>Ketik Nama Anak untuk cek status. Data Live dari Firebase.</div><div id="notifWali" class="notif-box"></div><label>Cari Nama Anak</label><input id="cariAnak" placeholder="Ahmad Fauzi" oninput="cariWali()"><button onclick="cariWali()" style="background:#1a73e8;color:white">CEK STATUS</button><div id="hasilWali"></div></div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f6f7fb;padding:12px}
+.top{text-align:center;color:#666;font-size:14px;margin:10px 0}
+.tabs{display:flex;gap:10px}
+.tabs button{flex:1;padding:13px;border-radius:14px;border:2px solid #5b21b6;background:#fff;color:#5b21b6;font-weight:bold;font-size:17px;cursor:pointer}
+.tabs button.active{background:#5b21b6;color:#fff}
+.card{background:#e0eaf8;padding:14px;border-radius:14px;margin-top:14px;font-size:15px}
+.card b{font-size:17px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:2px solid #111;border-radius:12px;font-size:16px}
+input.error{border-color:#dc2626;background:#fef2f2}
+label{font-weight:bold;margin-top:8px;display:block}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;font-weight:bold;font-size:18px;cursor:pointer;color:#fff}
+.btn-biru{background:#1d7bf2}
+.btn-wa{background:#25D366;margin-top:8px}
+.btn:disabled{opacity:.6}
+.err{color:#dc2626;font-weight:bold;font-size:14px;display:none;margin-top:4px}
+.item{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;margin-top:10px}
+.badge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.menunggu{background:#fef3c7;color:#92400e}
+.disetujui{background:#dcfce7;color:#166534}
+.ditolak{background:#fee2e2;color:#991b1b}
+img{width:100%;border-radius:10px;margin-top:8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="top">Izin Online - Firebase Live</div>
+
+<div class="tabs">
+<button id="tabSiswa" class="active" onclick="pindah('siswa')">SISWA</button>
+<button id="tabWali" onclick="pindah('wali')">WALI MURID</button>
+</div>
+
+<!-- ============ SISWA ============ -->
+<div id="page-siswa">
+<div class="card"><b>FORM IZIN SISWA</b><br>Isi lengkap. No WA WAJIB diisi, nek ora, gak iso terkirim.</div>
+
+<label>Nama Siswa *</label>
+<input id="nama" placeholder="Nama lengkap">
+
+<label>Kelas *</label>
+<input id="kelas" placeholder="Contoh: 7B">
+
+<label>No WA Orang Tua / Wali * WAJIB</label>
+<input id="wa" placeholder="Contoh: 08123456789" inputmode="numeric" oninput="cekWA()">
+<div id="waErr" class="err">⚠️ No WA wajib diisi! Isi minimal 10 angka, contoh: 08123456789</div>
+<small style="color:#666">Tulis 08... rapet, tanpa spasi / strip. Iki kanggo konfirmasi guru.</small>
+
+<label>Jenis Izin *</label>
+<select id="jenis">
+<option>Keperluan Mendesak</option>
+<option>Sakit</option>
+<option>Izin Pulang Cepat</option>
+<option>Lainnya</option>
+</select>
+
+<label>Alasan *</label>
+<textarea id="alasan" placeholder="Tulis alasan..."></textarea>
+
+<label>Foto Bukti (Opsional)</label>
+<input id="foto" type="file" accept="image/*">
+
+<button class="btn btn-biru" id="btnKirim" onclick="kirim()">KIRIM IZIN</button>
+<p id="statusKirim" style="text-align:center;font-weight:bold"></p>
+</div>
+
+<!-- ============ WALI MURID ============ -->
+<div id="page-wali" class="hidden">
+<div class="card"><b>WALI MURID</b><br>Ketik Nama Anak untuk cek status. Data Live dari Firebase.</div>
+
+<div id="notifAtas" style="background:#fef3c7;border:1px solid #facc15;padding:12px;border-radius:12px;margin-top:12px;display:none"></div>
+
+<label>Cari Nama Anak</label>
+<input id="cari" placeholder="Contoh: Fuad">
+<button class="btn btn-biru" onclick="cariStatus()">CEK STATUS</button>
+<button class="btn" style="background:#6b7280;margin-top:8px" onclick="tampilSemua()">TAMPILKAN SEMUA</button>
+
+<div id="hasilWali"></div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyBYJvZ8le3bESf1YIm6LK3Upx-YLwTKofs",authDomain:"izin-darul-fikar.firebaseapp.com",databaseURL:"https://izin-darul-fikar-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"izin-darul-fikar",storageBucket:"izin-darul-fikar.firebasestorage.app",messagingSenderId:"315378887534",appId:"1:315378887534:web:68d3fb366300499501eF7f"};
-firebase.initializeApp(firebaseConfig); const db=firebase.database(); const dbRef=db.ref('izin');
-let SHEET_URL="https://script.google.com/macros/s/AKfycbx3gE2lZx8FjI0oeYx_wYHbDxCZ-MMvMgLwOXJN85ZFskx17w_VKrulTXp8EuiWQLLg/exec";
-const FONNTE_TOKEN="ctahVXGDAHmnDoQzjayf";
-const NO_TUJUAN={"Widi Utomo, S.Pd (Kesiswaan)":"6282165017169","Adi Sasmito, S.Pd (Wali Kelas 9)":"6281241409159","Dewi Masyithoh, S.Pd (Wali Kelas 8)":"6285730172001","Khoiru Rotim, S.Pd (Wali Kelas 7A)":"6281327311173","Indah Dwi Handayani (Wali Kelas 7B)":"6289503581075"};
-let data=[]; let fotoBase64="";
-dbRef.on('value',(snap)=>{ let v=snap.val()||{}; data=Object.keys(v).map(k=>({...v[k],_key:k})).reverse(); cariWali(); });
-function pindah(m){ ['siswa','wali'].forEach(x=>{ document.getElementById('hal'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=x==m?'block':'none'; document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1)).className=x==m?'on':''; }); if(m=='wali') cariWali(); }
-function cekLengkap(){ let ada=document.getElementById('foto').files.length>0; let s=document.getElementById('setuju').checked; let b=document.getElementById('btnKirim'); let f=document.getElementById('foto'); if(f.files[0]){ let r=new FileReader(); r.onload=e=>{ fotoBase64=e.target.result; let p=document.getElementById('preview'); p.src=fotoBase64; p.style.display='block'; }; r.readAsDataURL(f.files[0]); } document.getElementById('warnFoto').style.display=ada?'none':'block'; if(ada&&s){ b.classList.add('active'); b.innerText='KIRIM IZIN'; } else { b.classList.remove('active'); b.innerText='KIRIM IZIN - LENGKAPI DULU'; } }
-async function kirimWA(t,p){ if(!t) return; try{ await fetch('https://api.fonnte.com/send',{method:'POST',headers:{'Authorization':FONNTE_TOKEN},body:new URLSearchParams({target:t,message:p})}); }catch(e){} }
-async function kirim(){ if(document.getElementById('foto').files.length==0){alert('Wajib foto!');return;} if(!document.getElementById('setuju').checked){alert('Centang dulu!');return;} let nama=document.getElementById('nama').value.trim(); let kelas=document.getElementById('kelas').value; let jenis=document.getElementById('jenis').value; let guru=document.getElementById('guru').value; let alasan=document.getElementById('alasan').value.trim(); let ortu=document.getElementById('ortu').value.trim(); let noOrtu=document.getElementById('noOrtu').value.trim(); if(!nama||!kelas||!jenis||!guru||!alasan||!ortu){alert('Isi kabeh!');return;} let item={nama,kelas,jenis,guru,alasan,ortu,noOrtu,foto:fotoBase64,waktu:new Date().toLocaleString('id-ID'),status:'MENUNGGU',ortuSetuju:'Belum Dikonfirmasi'}; await dbRef.push(item); fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)}).catch(e=>{}); await kirimWA(NO_TUJUAN[guru],`🏫 IZIN BARU\nUntuk: ${guru}\nNama: ${nama}\nKelas: ${kelas}\nJenis: ${jenis}\nAlasan: ${alasan}\nOrtu: ${ortu}\nWaktu: ${item.waktu}`); document.getElementById('hasil').style.display='block'; document.getElementById('hasil').innerHTML='✅ Terkirim ke Firebase, Sheet & WA '+guru+'!<br>Status: MENUNGGU.'; document.getElementById('nama').value=''; document.getElementById('kelas').selectedIndex=0; document.getElementById('jenis').selectedIndex=0; document.getElementById('guru').selectedIndex=0; document.getElementById('alasan').value=''; document.getElementById('ortu').value=''; document.getElementById('noOrtu').value=''; document.getElementById('foto').value=''; document.getElementById('setuju').checked=false; document.getElementById('preview').style.display='none'; fotoBase64=""; cekLengkap(); }
-function cariWali(){ let el=document.getElementById('cariAnak'); if(!el) return; let key=el.value.toLowerCase(); let box=document.getElementById('hasilWali'); let notif=document.getElementById('notifWali'); if(!key){ box.innerHTML='<p>Ketik nama anak.</p>'; notif.style.display='none'; return; } let f=data.filter(d=>d.nama.toLowerCase().includes(key)); if(f.length==0){ box.innerHTML='<p>Tidak ditemukan.</p>'; notif.style.display='none'; return; } let last=f[0]; notif.style.display='block'; notif.innerHTML=last.status=='DISETUJUI'?'✅ Izin '+last.nama+' SUDAH DISETUJUI!':last.status=='DITOLAK'?'❌ Izin '+last.nama+' DITOLAK':'⏳ Izin '+last.nama+' MENUNGGU.'; let h=''; f.forEach(d=>{ let idx=data.indexOf(d); let foto=d.foto?'<img src="'+d.foto+'" class="foto-bukti">':''; let bw=d.ortuSetuju.includes('Sudah')?'<button class="btn-kecil btn-wali" disabled>SUDAH DIKONFIRMASI ✓</button>':'<button class="btn-kecil btn-wali" onclick="konfirmasiWali('+idx+')">SAYA WALI MURID, MENGETAHUI</button>'; h+='<div class="item"><b>'+d.nama+' - '+d.kelas+'</b><br>Jenis: '+d.jenis+'<br>Status: '+d.status+'<br>Alasan: '+d.alasan+'<br>'+foto+'<br>'+bw+'</div>'; }); box.innerHTML=h; }
-async function konfirmasiWali(i){ await db.ref('izin/'+data[i]._key).update({ortuSetuju:'Sudah Dikonfirmasi Wali'}); alert('Terima kasih, sudah dikonfirmasi!'); }
-</script></body></html>
+// ==== GANTI NENG KENE KARO CONFIG LAWAS E SAMPEAN ====
+const firebaseConfig = {
+  apiKey: "ISI_APIKEY_LAWAS",
+  authDomain: "ISI_AUTHDOMAIN_LAWAS",
+  databaseURL: "ISI_DATABASEURL_LAWAS",
+  projectId: "ISI_PROJECTID_LAWAS",
+  storageBucket: "ISI_STORAGE_LAWAS",
+  messagingSenderId: "ISI_SENDER_LAWAS",
+  appId: "ISI_APPID_LAWAS"
+};
+// ====================================================
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let semuaData = [];
+
+function pindah(tab){
+  document.getElementById('page-siswa').classList.toggle('hidden', tab!=='siswa');
+  document.getElementById('page-wali').classList.toggle('hidden', tab!=='wali');
+  document.getElementById('tabSiswa').classList.toggle('active', tab==='siswa');
+  document.getElementById('tabWali').classList.toggle('active', tab==='wali');
+  if(tab==='wali') tampilSemua(); // AUTO MUNCUL TANPA CARI
+}
+
+// --- 1) VALIDASI WA WAJIB ---
+function cekWA(){
+  let wa = document.getElementById('wa').value.replace(/\D/g,'');
+  let ok = wa.length >= 10;
+  document.getElementById('wa').classList.toggle('error', !ok && wa.length>0);
+  document.getElementById('waErr').style.display = (!ok && document.getElementById('wa').value.length>0) ? 'block' : 'none';
+  return ok;
+}
+
+function kirim(){
+  let nama = document.getElementById('nama').value.trim();
+  let kelas = document.getElementById('kelas').value.trim();
+  let wa = document.getElementById('wa').value.replace(/\D/g,'');
+  let jenis = document.getElementById('jenis').value;
+  let alasan = document.getElementById('alasan').value.trim();
+
+  if(!nama || !kelas || !alasan){
+    alert('Isi Nama, Kelas, dan Alasan dulu!');
+    return;
+  }
+  // BLOKIR NEK WA KOSONG / SALAH
+  if(!wa || wa.length < 10){
+    document.getElementById('wa').classList.add('error');
+    document.getElementById('waErr').style.display='block';
+    document.getElementById('wa').focus();
+    alert('⚠️ TIDAK BISA TERKIRIM!\n\nNo WA Orang Tua WAJIB diisi!\nIsi minimal 10 angka, contoh: 08123456789');
+    return;
+  }
+  let wa62 = wa.startsWith('0') ? '62'+wa.slice(1) : wa;
+  document.getElementById('statusKirim').innerText = 'Mengirim...';
+  db.ref('izin').push({nama, kelas, wa: wa62, waAsli: wa, jenis, alasan, status:'MENUNGGU', waktu: Date.now()});
+  document.getElementById('statusKirim').innerText = '✅ Terkirim! Menunggu persetujuan guru.';
+  alert('Terkirim! Silahkan cek di tab WALI MURID.');
+  pindah('wali');
+}
+
+// --- 2) WALI MURID: AUTO TAMPIL SEMUA ---
+function formatItem(d){
+  let cls = d.status==='DISETUJUI' ? 'disetujui' : d.status==='DITOLAK' ? 'ditolak' : 'menunggu';
+  return `<div class="item"><b>${d.nama} - ${d.kelas}</b><br>Jenis: ${d.jenis}<br>Status: <span class="badge ${cls}">${d.status}</span><br>Alasan: ${d.alasan}</div>`;
+}
+function renderList(list){
+  let el = document.getElementById('hasilWali');
+  if(!list.length){ el.innerHTML='<p style="text-align:center;color:#666;margin-top:14px">Belum ada data izin.</p>'; return; }
+  el.innerHTML = list.map(formatItem).join('');
+  // Notif atas: ambil data terbaru
+  let terbaru = list[0];
+  let n = document.getElementById('notifAtas');
+  n.style.display='block';
+  n.innerHTML = `⏳ Izin ${terbaru.nama} ${terbaru.status}.`;
+}
+function tampilSemua(){
+  // Urutkan terbaru dulu
+  let list = [...semuaData].sort((a,b)=>b.waktu-a.waktu);
+  renderList(list);
+}
+function cariStatus(){
+  let q = document.getElementById('cari').value.toLowerCase().trim();
+  if(!q){ tampilSemua(); return; }
+  let list = semuaData.filter(d=>d.nama.toLowerCase().includes(q)).sort((a,b)=>b.waktu-a.waktu);
+  renderList(list);
+}
+
+// Live dari Firebase - langsung update otomatis
+db.ref('izin').on('value', snap=>{
+  let val = snap.val() || {};
+  semuaData = Object.values(val);
+  // Nek lagi neng tab Wali, langsung refresh otomatis
+  if(!document.getElementById('page-wali').classList.contains('hidden')){
+    let q = document.getElementById('cari').value.trim();
+    if(q) cariStatus(); else tampilSemua();
+  }
+});
+</script>
+</body>
+</html>
